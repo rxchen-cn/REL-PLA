@@ -1,0 +1,75 @@
+data:
+  train_csv: datasets/pdbbind_general/train.csv
+  val_csv: datasets/pdbbind_general/val.csv
+  test_csv: datasets/pdbbind/test.csv
+
+encoder:
+  protein_model_name: "your/model/path/esm2_t33_650M_UR50D"
+  ligand_model_name: "your/model/path/ChemBERTa-77M-MTR"
+  protein_max_length: 1080
+  ligand_max_length: 256
+  batch_size: 8
+
+retrieval:
+  top_k: 10
+  sample_k: 2
+  train_repeat: 5
+  protein_weight: 0.5
+  ligand_weight: 0.5
+  ligand_fp_bits: 1024
+
+prompt:
+  affinity_text_format: "{:.2f}"
+  affinity_prefix: "Binding affinity: "
+  similarity_text_format: "{:.2f}"
+  similarity_prefix: "Similarity: "
+  header_text: "You are given several protein-ligand complexes with known binding affinities.\nInfer the binding affinity of a new complex based on their similarity.\n\n"
+  query_text: "[Query]\n"
+  use_bos_token: true
+
+model:
+  llm_path: "your/model/path/Meta-Llama-3-8B"
+  hidden_size: 4096
+  freeze_llm: true
+  lora_enable: true
+  lora_r: 64
+  lora_alpha: 128
+  lora_dropout: 0.05
+  lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+  protein_num_queries: 64
+  protein_abstractor_layers: 2
+  protein_abstractor_heads: 16
+  protein_abstractor_intermediate_size: 3072
+  ligand_num_queries: 32
+  ligand_abstractor_layers: 2
+  ligand_abstractor_heads: 12
+  ligand_abstractor_intermediate_size: 1024
+  abstractor_dropout: 0.05
+  reg_head_dropout: 0.05
+  append_modality_eos: true
+  torch_dtype: bfloat16
+
+train:
+  seed: 42
+  epochs: 60
+  batch_size: 2
+  gradient_accumulation_steps: 2
+  eval_batch_size: 2
+  learning_rate: 2.0e-5
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  min_lr_ratio: 1.0e-6
+  weight_decay: 0.01
+  grad_clip_norm: 1.0
+  num_workers: 0
+  log_every: 20
+  output_dir: outputs/pdbbind_general
+  report_to_wandb: true
+  wandb_project: rel-pla
+  run_name: pdbbind_general
+  device: cuda
+
+artifact:
+  embedding_dir: artifacts/embeddings/pdbbind_general
+  retrieval_cache_path: artifacts/retrieval/pdbbind_general_sim_matrix.pt
+  best_ckpt_path: outputs/pdbbind_general/best.pt
