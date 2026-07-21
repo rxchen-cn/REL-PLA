@@ -1,6 +1,6 @@
 # REL-PLA
 
-REL-PLA is a retrieval-enhanced method for protein-ligand binding affinity prediction. It uses ESM-2 and ChemBERTa to encode proteins and ligands, and combines similar-sample retrieval, Llama 3 8B, and LoRA for binding affinity prediction.
+Official implementation of ***“Harnessing Large Language Models for Complex-free Protein–Ligand Affinity Prediction via Bimodal Retrieval Enhancement.”***
 
 ## 1. Environment Setup
 
